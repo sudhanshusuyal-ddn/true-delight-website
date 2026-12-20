@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title">
+  <title id="title">Vegetable tofu stir-fry</title>
+  <rect width="600" height="420" fill="#dfe8d3"/>
+  <ellipse cx="300" cy="242" rx="235" ry="155" fill="#17382c"/>
+  <ellipse cx="300" cy="228" rx="220" ry="143" fill="#293f32"/>
+  <g fill="#f0c24d" stroke="#bd7d24" stroke-width="3">
+    <path d="M170 160l74-19 30 68-77 24z"/><path d="M272 145l72-16 27 66-75 23z"/>
+    <path d="M374 205l71-20 25 65-74 25z"/><path d="M220 232l76-20 30 67-79 24z"/>
+    <path d="M326 260l75-22 31 66-78 24z"/>
+  </g>
+  <g fill="#df4d38">
+    <path d="M135 250l104-38 18 38-104 42z"/><path d="M352 150l102 12-12 46-105-12z"/>
+    <path d="M310 315l125-40 18 43-132 42z"/>
+  </g>
+  <g fill="#70a83c">
+    <path d="M145 190l75-52 18 22-71 56z"/><path d="M410 170l71 42-18 29-73-38z"/>
+    <path d="M225 326l90 28-11 24-91-27z"/>
+  </g>
+  <g fill="#4b8c3e">
+    <ellipse cx="260" cy="200" rx="28" ry="9" transform="rotate(-20 260 200)"/>
+    <ellipse cx="400" cy="294" rx="30" ry="10" transform="rotate(16 400 294)"/>
+  </g>
+</svg>

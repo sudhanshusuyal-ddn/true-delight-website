@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title">
+  <title id="title">Zeera spiced tofu</title>
+  <rect width="600" height="420" fill="#edf0dc"/>
+  <ellipse cx="300" cy="300" rx="245" ry="82" fill="#c5bfaa"/>
+  <ellipse cx="300" cy="270" rx="230" ry="150" fill="#fbfaf4" stroke="#17382c" stroke-width="4"/>
+  <g fill="#efb82b" stroke="#c98a1d" stroke-width="3">
+    <path d="M155 212l82-25 42 56-75 35z"/><path d="M237 278l75-35 38 58-82 35z"/>
+    <path d="M265 150l78-18 30 57-81 25z"/><path d="M350 214l79-22 29 54-82 28z"/>
+    <path d="M125 300l72-28 34 51-66 32z"/><path d="M357 296l70-30 35 48-69 34z"/>
+  </g>
+  <g fill="#17382c">
+    <circle cx="205" cy="218" r="4"/><circle cx="286" cy="167" r="4"/><circle cx="331" cy="283" r="4"/>
+    <circle cx="405" cy="233" r="4"/><circle cx="180" cy="311" r="4"/><circle cx="391" cy="317" r="4"/>
+  </g>
+  <g fill="#4e7a3a">
+    <path d="M220 145c-25-28-46-15-41 10 25 10 34 7 41-10z"/>
+    <path d="M444 180c18-26 41-18 39 6-21 12-31 8-39-6z"/>
+  </g>
+</svg>

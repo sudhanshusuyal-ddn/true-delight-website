@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title">
+  <title id="title">Plain tofu cubes</title>
+  <rect width="600" height="420" fill="#f3ead3"/>
+  <ellipse cx="300" cy="248" rx="220" ry="140" fill="#d9d7ce"/>
+  <ellipse cx="300" cy="236" rx="210" ry="130" fill="#fdfcf7" stroke="#17382c" stroke-width="4"/>
+  <g fill="#fff1c7" stroke="#d7c7a2" stroke-width="3">
+    <path d="M220 135l90 18-12 86-92-20z"/>
+    <path d="M310 153l80-38 8 84-100 40z"/>
+    <path d="M390 199l76 20-25 74-43-11z"/>
+    <path d="M145 232l84-20 24 75-92 18z"/>
+    <path d="M230 222l90 10-18 82-90-12z"/>
+    <path d="M311 223l92-20 15 82-91 29z"/>
+  </g>
+  <g fill="#e8d99f" opacity=".9">
+    <circle cx="105" cy="88" r="18"/><circle cx="75" cy="116" r="12"/><circle cx="495" cy="92" r="14"/>
+  </g>
+  <g fill="#17382c" opacity=".28">
+    <ellipse cx="265" cy="337" rx="34" ry="6"/><ellipse cx="374" cy="330" rx="42" ry="7"/>
+  </g>
+</svg>
