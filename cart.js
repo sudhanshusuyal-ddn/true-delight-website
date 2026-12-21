@@ -62,7 +62,38 @@ function renderCart() {
     const title = document.createElement("h2");
     title.textContent = product.name;
     const description = document.createElement("p");
-    description.textContent = `${product.size} · Quantity: ${quantity}`;
+    description.textContent = product.size;
+    const quantityControl = document.createElement("div");
+    quantityControl.className = "quantity-control";
+    quantityControl.setAttribute("aria-label", `${product.name} quantity`);
+    const decreaseButton = document.createElement("button");
+    decreaseButton.className = "quantity-step";
+    decreaseButton.type = "button";
+    decreaseButton.textContent = "−";
+    decreaseButton.setAttribute("aria-label", `Decrease ${product.name} quantity`);
+    decreaseButton.addEventListener("click", () => {
+      const currentCart = readCart();
+      currentCart[id] -= 1;
+      if (currentCart[id] <= 0) delete currentCart[id];
+      saveCart(currentCart);
+      renderCart();
+    });
+    const quantityValue = document.createElement("output");
+    quantityValue.className = "quantity-value";
+    quantityValue.setAttribute("aria-live", "polite");
+    quantityValue.textContent = String(quantity);
+    const increaseButton = document.createElement("button");
+    increaseButton.className = "quantity-step";
+    increaseButton.type = "button";
+    increaseButton.textContent = "+";
+    increaseButton.setAttribute("aria-label", `Increase ${product.name} quantity`);
+    increaseButton.addEventListener("click", () => {
+      const currentCart = readCart();
+      currentCart[id] += 1;
+      saveCart(currentCart);
+      renderCart();
+    });
+    quantityControl.append(decreaseButton, quantityValue, increaseButton);
     const removeButton = document.createElement("button");
     removeButton.className = "cart-remove";
     removeButton.type = "button";
@@ -73,7 +104,7 @@ function renderCart() {
       saveCart(currentCart);
       renderCart();
     });
-    details.append(title, description, removeButton);
+    details.append(title, description, quantityControl, removeButton);
 
     const price = document.createElement("span");
     price.className = "cart-item-price";
@@ -94,11 +125,29 @@ document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
     const id = button.dataset.addToCart;
     if (!products[id]) throw new Error(`Unknown product: ${id}`);
     const cart = readCart();
-    cart[id] = (Number.isInteger(cart[id]) && cart[id] > 0 ? cart[id] : 0) + 1;
+    const selectedQuantity = button.dataset.quantitySource
+      ? Number(document.getElementById(button.dataset.quantitySource)?.textContent)
+      : 1;
+    if (!Number.isInteger(selectedQuantity) || selectedQuantity < 1) {
+      throw new Error("Product quantity must be a positive whole number.");
+    }
+    cart[id] = (Number.isInteger(cart[id]) && cart[id] > 0 ? cart[id] : 0) + selectedQuantity;
     saveCart(cart);
     updateCartCount(cart);
-    button.textContent = "Added to cart";
+    button.textContent = `Added ${selectedQuantity} to cart`;
     button.setAttribute("aria-live", "polite");
+  });
+});
+
+document.querySelectorAll(".quantity-control [data-quantity-change]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const control = button.closest(".quantity-control");
+    const value = control?.querySelector("[data-quantity-value]");
+    if (!control || !value) throw new Error("Quantity control is missing its value.");
+    const nextQuantity = Math.max(1, Number(value.textContent) + Number(button.dataset.quantityChange));
+    value.textContent = String(nextQuantity);
+    const decreaseButton = control.querySelector('[data-quantity-change="-1"]');
+    if (decreaseButton) decreaseButton.disabled = nextQuantity === 1;
   });
 });
 

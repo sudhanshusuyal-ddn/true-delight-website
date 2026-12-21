@@ -39,7 +39,14 @@
         <div class="eyebrow">Freshly made daily</div>
         <h1 id="product-title">Plain <em>Tofu.</em></h1>
         <p>Fresh, soft tofu crafted for everyday cooking, from nourishing bowls to rich curries.</p>
-        <button class="primary-button" type="button" data-add-to-cart="plain-tofu">Add to cart</button>
+        <div class="purchase-actions">
+          <div class="quantity-control" aria-label="Select quantity">
+            <button class="quantity-step" type="button" data-quantity-change="-1" aria-label="Decrease quantity" disabled>−</button>
+            <output class="quantity-value" data-quantity-value id="product-quantity" aria-live="polite">1</output>
+            <button class="quantity-step" type="button" data-quantity-change="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="primary-button" type="button" data-add-to-cart="plain-tofu" data-quantity-source="product-quantity">Add to cart</button>
+        </div>
       </section>
     </div>
   </main>
