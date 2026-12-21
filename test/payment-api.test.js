@@ -100,6 +100,21 @@ test("rejects unapproved origins without contacting Razorpay", async () => {
   }
 });
 
+test("allows the www storefront origin and handles its CORS preflight", async () => {
+  setupEnvironment();
+  const response = makeResponse();
+  await createOrder(
+    {
+      method: "OPTIONS",
+      headers: { origin: "https://www.truedelight.co.in" }
+    },
+    response
+  );
+  assert.equal(response.statusCode, 204);
+  assert.equal(response.headers["Access-Control-Allow-Origin"], "https://www.truedelight.co.in");
+  assert.equal(response.headers["Access-Control-Allow-Methods"], "POST, OPTIONS");
+});
+
 test("confirms only a captured payment with a valid signature and matching amount", async () => {
   setupEnvironment();
   const originalFetch = global.fetch;
