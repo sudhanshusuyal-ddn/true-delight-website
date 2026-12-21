@@ -94,17 +94,7 @@ function renderCart() {
       renderCart();
     });
     quantityControl.append(decreaseButton, quantityValue, increaseButton);
-    const removeButton = document.createElement("button");
-    removeButton.className = "cart-remove";
-    removeButton.type = "button";
-    removeButton.textContent = "Remove";
-    removeButton.addEventListener("click", () => {
-      const currentCart = readCart();
-      delete currentCart[id];
-      saveCart(currentCart);
-      renderCart();
-    });
-    details.append(title, description, quantityControl, removeButton);
+    details.append(title, description, quantityControl);
 
     const price = document.createElement("span");
     price.className = "cart-item-price";

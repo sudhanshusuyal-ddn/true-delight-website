@@ -387,8 +387,6 @@ h1 em { display: block; color: var(--green); font-weight: 400; }
 .cart-item .quantity-step { width: 36px; height: 36px; }
 .cart-total { margin: 24px 0; text-align: right; font: 700 22px Georgia, "Times New Roman", serif; }
 .cart-empty { margin: 30px 0; font: 18px/1.6 Georgia, "Times New Roman", serif; }
-.cart-remove { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--green); text-decoration: underline; cursor: pointer; }
-
 .secondary-button {
   border: 1px solid var(--ink);
   background: transparent;
