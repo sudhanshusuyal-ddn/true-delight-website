@@ -207,11 +207,38 @@ addressForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const address = Object.fromEntries(new FormData(addressForm));
   localStorage.setItem("true-delight-address", JSON.stringify(address));
-  const status = document.getElementById("address-status");
-  status.textContent = "Delivery address saved in this browser.";
-  status.hidden = false;
+  window.location.href = "payment.html";
 });
+
+function renderPaymentDetails() {
+  const addressContainer = document.getElementById("payment-address");
+  if (addressContainer) {
+    const savedAddress = localStorage.getItem("true-delight-address");
+    if (!savedAddress) {
+      addressContainer.textContent = "No delivery address saved.";
+    } else {
+      const address = JSON.parse(savedAddress);
+      const lines = [
+        address.fullName,
+        address.phone,
+        address.streetAddress,
+        `${address.city}, ${address.state} ${address.postalCode}`
+      ];
+      addressContainer.textContent = lines.filter(Boolean).join("\n");
+    }
+  }
+
+  const paymentForm = document.getElementById("payment-form");
+  paymentForm?.addEventListener("change", (event) => {
+    const selectedMethod = event.target.value;
+    localStorage.setItem("true-delight-payment-method", selectedMethod);
+    const status = document.getElementById("payment-status");
+    status.textContent = `${event.target.labels[0].querySelector("strong").textContent} selected. Payments are not enabled yet.`;
+    status.hidden = false;
+  });
+}
 
 updateCartCount(readCart());
 renderCart();
 renderCheckoutSummary();
+renderPaymentDetails();

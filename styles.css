@@ -448,6 +448,23 @@ h1 em { display: block; color: var(--green); font-weight: 400; }
 .checkout-item { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .checkout-summary .cart-total { text-align: left; }
 .checkout-summary .text-link { display: inline-block; margin-top: 8px; }
+.payment-summary-heading { margin-top: 30px !important; }
+.payment-address { margin: 0; white-space: pre-line; font: 15px/1.6 Georgia, "Times New Roman", serif; }
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+}
+.payment-option:focus-within,
+.payment-option:has(input:checked) { border-color: var(--green); background: #f0f3df; }
+.payment-option input { width: 18px; height: 18px; accent-color: var(--green); }
+.payment-option span { display: grid; gap: 5px; }
+.payment-option small { color: #668071; }
+#payment-form { display: grid; gap: 12px; }
 
 .recipes-page h1 {
   font-size: clamp(54px, 8vw, 96px);
