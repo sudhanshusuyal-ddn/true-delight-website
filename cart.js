@@ -116,8 +116,54 @@ function renderCart() {
   const totalElement = document.createElement("p");
   totalElement.className = "cart-total";
   totalElement.textContent = `Total: ₹${total}`;
+  const proceedLink = document.createElement("a");
+  proceedLink.className = "primary-button";
+  proceedLink.href = "address.html";
+  proceedLink.textContent = "Proceed to address";
   container.append(totalElement);
+  container.append(proceedLink);
   updateCartCount(cart);
+}
+
+function renderCheckoutSummary() {
+  const container = document.getElementById("checkout-order");
+  if (!container) return;
+
+  const cart = readCart();
+  const entries = Object.entries(cart).filter(([id, quantity]) => products[id] && Number.isInteger(quantity) && quantity > 0);
+  container.replaceChildren();
+
+  if (entries.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "cart-empty";
+    emptyMessage.textContent = "Your cart is empty.";
+    const shopLink = document.createElement("a");
+    shopLink.className = "primary-button";
+    shopLink.href = "index.html#shop";
+    shopLink.textContent = "Browse products";
+    container.append(emptyMessage, shopLink);
+    return;
+  }
+
+  let total = 0;
+  entries.forEach(([id, quantity]) => {
+    const product = products[id];
+    const itemTotal = product.price * quantity;
+    total += itemTotal;
+    const row = document.createElement("div");
+    row.className = "checkout-item";
+    const name = document.createElement("span");
+    name.textContent = `${product.name} × ${quantity}`;
+    const price = document.createElement("strong");
+    price.textContent = `₹${itemTotal}`;
+    row.append(name, price);
+    container.append(row);
+  });
+
+  const totalElement = document.createElement("p");
+  totalElement.className = "cart-total";
+  totalElement.textContent = `Total: ₹${total}`;
+  container.append(totalElement);
 }
 
 document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
@@ -139,6 +185,21 @@ document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
   });
 });
 
+document.querySelectorAll("[data-proceed-to-address]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.proceedToAddress;
+    if (!products[id]) throw new Error(`Unknown product: ${id}`);
+    const quantity = Number(document.getElementById(button.dataset.quantitySource)?.textContent);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new Error("Product quantity must be a positive whole number.");
+    }
+    const cart = readCart();
+    cart[id] = quantity;
+    saveCart(cart);
+    window.location.href = "address.html";
+  });
+});
+
 document.querySelectorAll(".quantity-control [data-quantity-change]").forEach((button) => {
   button.addEventListener("click", () => {
     const control = button.closest(".quantity-control");
@@ -151,5 +212,16 @@ document.querySelectorAll(".quantity-control [data-quantity-change]").forEach((b
   });
 });
 
+const addressForm = document.getElementById("address-form");
+addressForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const address = Object.fromEntries(new FormData(addressForm));
+  localStorage.setItem("true-delight-address", JSON.stringify(address));
+  const status = document.getElementById("address-status");
+  status.textContent = "Delivery address saved in this browser.";
+  status.hidden = false;
+});
+
 updateCartCount(readCart());
 renderCart();
+renderCheckoutSummary();
