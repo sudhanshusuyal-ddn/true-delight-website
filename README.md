@@ -13,8 +13,8 @@ used by those server-side functions.
    - `RAZORPAY_KEY_ID`: the Key ID from Razorpay Dashboard (Test Mode first).
    - `RAZORPAY_KEY_SECRET`: the matching Key Secret. Keep this secret in
      Vercel only; never put it in website code or GitHub.
-   - `ALLOWED_ORIGINS`: `https://truedelight.co.in` (add any other exact
-     storefront origins as comma-separated values).
+   - `ALLOWED_ORIGINS`: `https://truedelight.co.in,https://true-delight-versel.vercel.app`
+     (add any other exact storefront origins as comma-separated values).
 3. Deploy the Vercel project and copy its deployment origin, for example
    `https://your-project.vercel.app`.
 4. Set `window.TRUE_DELIGHT_API_BASE` in `payment-config.js` to that origin,
