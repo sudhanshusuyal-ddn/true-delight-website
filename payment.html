@@ -35,22 +35,14 @@
     <div class="checkout-layout">
       <section class="address-panel" aria-labelledby="payment-heading">
         <h2 id="payment-heading">Choose how to pay</h2>
-        <p class="address-note">Select a payment method. Secure payment processing is not connected yet; no payment will be taken.</p>
-        <form id="payment-form">
-          <label class="payment-option" for="payment-upi">
-            <input id="payment-upi" type="radio" name="paymentMethod" value="upi">
-            <span><strong>UPI</strong><small>Pay using a UPI app</small></span>
-          </label>
-          <label class="payment-option" for="payment-card">
-            <input id="payment-card" type="radio" name="paymentMethod" value="debit-credit-card">
-            <span><strong>Debit / Credit Card</strong><small>Visa, Mastercard and RuPay</small></span>
-          </label>
-          <label class="payment-option" for="payment-net-banking">
-            <input id="payment-net-banking" type="radio" name="paymentMethod" value="net-banking">
-            <span><strong>Net Banking</strong><small>Pay through your bank</small></span>
-          </label>
-          <p id="payment-status" class="address-status" role="status" hidden></p>
-        </form>
+        <p class="address-note">Pay securely with Razorpay using any method enabled on your account. Your delivery address is sent to Razorpay as order notes so you can access it in your merchant dashboard.</p>
+        <ul class="payment-methods" aria-label="Available payment methods">
+          <li class="payment-option"><strong>UPI</strong><small>Pay using a UPI app</small></li>
+          <li class="payment-option"><strong>Debit / Credit Card</strong><small>Visa, Mastercard and RuPay</small></li>
+          <li class="payment-option"><strong>Net Banking</strong><small>Pay through your bank</small></li>
+        </ul>
+        <button class="primary-button" id="razorpay-pay-button" type="button">Pay securely with Razorpay</button>
+        <p id="payment-status" class="address-status" role="status" aria-live="polite" hidden></p>
       </section>
 
       <aside class="checkout-summary" aria-labelledby="summary-heading">
@@ -66,6 +58,7 @@
   <footer>
     <div class="footer-bottom"><span>© 2026 True Delight Foods</span><a href="https://truedelight.co.in/">truedelight.co.in</a></div>
   </footer>
+  <script src="payment-config.js"></script>
   <script src="cart.js"></script>
 </body>
 </html>

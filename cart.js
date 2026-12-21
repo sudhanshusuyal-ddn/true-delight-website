@@ -228,13 +228,108 @@ function renderPaymentDetails() {
     }
   }
 
-  const paymentForm = document.getElementById("payment-form");
-  paymentForm?.addEventListener("change", (event) => {
-    const selectedMethod = event.target.value;
-    localStorage.setItem("true-delight-payment-method", selectedMethod);
+  const paymentButton = document.getElementById("razorpay-pay-button");
+  paymentButton?.addEventListener("click", async () => {
     const status = document.getElementById("payment-status");
-    status.textContent = `${event.target.labels[0].querySelector("strong").textContent} selected. Payments are not enabled yet.`;
+    const apiBase = String(window.TRUE_DELIGHT_API_BASE || "").replace(/\/+$/, "");
+    if (!apiBase) {
+      status.textContent = "Payment setup is incomplete. Connect the Vercel API endpoint before accepting payments.";
+      status.hidden = false;
+      return;
+    }
+    if (!apiBase.startsWith("https://")) {
+      status.textContent = "The payment API must use a secure HTTPS address.";
+      status.hidden = false;
+      return;
+    }
+
+    const addressValue = localStorage.getItem("true-delight-address");
+    if (!addressValue) {
+      status.textContent = "Add a delivery address before continuing to payment.";
+      status.hidden = false;
+      return;
+    }
+
+    paymentButton.disabled = true;
+    status.textContent = "Starting secure payment…";
     status.hidden = false;
+
+    try {
+      const address = JSON.parse(addressValue);
+      const items = Object.entries(readCart()).map(([id, quantity]) => ({ id, quantity }));
+      if (items.length === 0) throw new Error("Your cart is empty.");
+
+      const orderResponse = await fetch(`${apiBase}/api/create-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items, address })
+      });
+      const orderData = await orderResponse.json();
+      if (!orderResponse.ok) throw new Error(orderData.error || "Could not start payment.");
+
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load Razorpay Checkout."));
+          document.head.append(script);
+        });
+      }
+
+      const checkout = new window.Razorpay({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "True Delight",
+        description: "Fresh Plain Tofu",
+        order_id: orderData.orderId,
+        prefill: { name: address.fullName, contact: address.phone },
+        theme: { color: "#17382c" },
+        handler: async (paymentResponse) => {
+          status.textContent = "Verifying your payment…";
+          try {
+            const verificationResponse = await fetch(`${apiBase}/api/verify-payment`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                items,
+                orderId: paymentResponse.razorpay_order_id,
+                paymentId: paymentResponse.razorpay_payment_id,
+                signature: paymentResponse.razorpay_signature
+              })
+            });
+            const verification = await verificationResponse.json();
+            if (!verificationResponse.ok || verification.verified !== true) {
+              throw new Error(verification.error || "Payment could not be verified.");
+            }
+
+            localStorage.setItem("true-delight-payment", JSON.stringify(verification));
+            status.textContent = `Payment verified. Payment ID: ${verification.paymentId}`;
+            paymentButton.textContent = "Payment complete";
+          } catch (error) {
+            status.textContent = `${error.message} Do not retry until you confirm the payment status with support.`;
+          } finally {
+            paymentButton.disabled = false;
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            status.textContent = "Payment was not completed.";
+            paymentButton.disabled = false;
+          }
+        }
+      });
+      checkout.on("payment.failed", (failure) => {
+        status.textContent = failure.error?.description || "Payment failed. Please try again.";
+        paymentButton.disabled = false;
+      });
+      checkout.open();
+      status.textContent = "Complete payment in the secure Razorpay window.";
+    } catch (error) {
+      status.textContent = error.message || "Unable to start payment. Please try again.";
+      paymentButton.disabled = false;
+    }
   });
 }
 
