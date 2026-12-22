@@ -4,6 +4,18 @@ const products = {
     size: "200 g",
     price: 120,
     image: "assets/plain-tofu.jpg"
+  },
+  "zeera-tofu": {
+    name: "Zeera Tofu",
+    size: "200 g",
+    price: 130,
+    image: "assets/zeera-tofu.jpg"
+  },
+  "veggie-tofu": {
+    name: "Veggie Tofu",
+    size: "200 g",
+    price: 130,
+    image: "assets/veggie-tofu.jpg"
   }
 };
 
