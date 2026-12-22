@@ -71,12 +71,13 @@ module.exports = async function verifyPayment(req, res) {
     }
 
     return respond(res, 200, {
-      verified: true,
-      orderId,
-      paymentId,
-      amount: payment.amount,
-      currency: payment.currency
-    });
+  verified: true,
+  saved: true,
+  orderId,
+  paymentId,
+  amount: payment.amount,
+  currency: payment.currency
+});
   } catch (error) {
     console.error("Razorpay verification request failed:", error.message);
     return respond(res, 502, { error: "Payment verification is temporarily unavailable." });
