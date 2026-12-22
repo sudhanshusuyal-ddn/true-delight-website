@@ -1,5 +1,4 @@
-const {
-  cors,
+const { savePaidOrder } = require("../lib/supabase");
   parseBody,
   razorpayAuth,
   razorpayCredentials,
