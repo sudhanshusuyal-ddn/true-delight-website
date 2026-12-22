@@ -69,7 +69,9 @@ module.exports = async function verifyPayment(req, res) {
       return respond(res, 400, { error: "Payment is not captured for this order." });
     }
 
-    return respond(res, 200, {
+    await savePaidOrder(order, payment);
+
+return respond(res, 200, {
   verified: true,
   saved: true,
   orderId,
