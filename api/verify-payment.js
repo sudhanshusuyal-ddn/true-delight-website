@@ -1,4 +1,14 @@
 const { savePaidOrder } = require("../lib/supabase");
+
+const {
+  cors,
+  parseBody,
+  razorpayAuth,
+  razorpayCredentials,
+  respond,
+  validateItems,
+  verifySignature
+} = require("../lib/razorpay");
   parseBody,
   razorpayAuth,
   razorpayCredentials,
