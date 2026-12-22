@@ -37,8 +37,9 @@ module.exports = async function createOrder(req, res) {
     city: address.city,
     state: address.state,
     postal_code: address.postalCode,
-    product: "Plain Tofu",
-    quantity: String(item.quantity)
+    product: item.summary,
+item_summary: item.summary,
+quantity: String(item.quantity)
   };
 
   try {
