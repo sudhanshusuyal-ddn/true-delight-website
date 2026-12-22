@@ -58,7 +58,7 @@ module.exports = async function createOrder(req, res) {
 
     const order = await response.json();
     if (!response.ok) {
-      console.error("Razorpay order creation failed:", response.status, order.error?.code || "unknown");
+     console.error("Razorpay order creation failed:", response.status, JSON.stringify(order.error || order));
       return respond(res, 502, { error: "Could not start payment. Please try again." });
     }
 
