@@ -300,7 +300,13 @@ function renderPaymentDetails() {
               })
             });
             const verification = await verificationResponse.json();
-            if (!verificationResponse.ok || verification.verified !== true) {
+            if (
+  !verificationResponse.ok ||
+  verification.verified !== true ||
+  verification.saved !== true
+) {
+  throw new Error(verification.error || "Payment or order saving failed.");
+}
               throw new Error(verification.error || "Payment could not be verified.");
             }
 
