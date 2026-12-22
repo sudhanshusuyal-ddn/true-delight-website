@@ -307,13 +307,12 @@ function renderPaymentDetails() {
 ) {
   throw new Error(verification.error || "Payment or order saving failed.");
 }
-              throw new Error(verification.error || "Payment could not be verified.");
-            }
+              
 
             localStorage.setItem("true-delight-payment", JSON.stringify(verification));
             status.textContent = `Payment verified. Payment ID: ${verification.paymentId}`;
             paymentButton.textContent = "Payment complete";
-          } catch (error) {
+            catch (error) {
             status.textContent = `${error.message} Do not retry until you confirm the payment status with support.`;
           } finally {
             paymentButton.disabled = false;
