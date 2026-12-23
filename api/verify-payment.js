@@ -1,3 +1,4 @@
+
 const { savePaidOrder } = require("../lib/supabase");
 
 const {
@@ -9,6 +10,9 @@ const {
   validateItems,
   verifySignature
 } = require("../lib/razorpay");
+
+const DELIVERY_CHARGE = 4000;
+const DISCOUNT_PERCENT = 20;
 
 module.exports = async function verifyPayment(req, res) {
   if (!cors(req, res)) {
@@ -28,7 +32,9 @@ module.exports = async function verifyPayment(req, res) {
   const credentials = razorpayCredentials();
 
   if (!credentials) {
-    return respond(res, 503, { error: "Payments are not configured." });
+    return respond(res, 503, {
+      error: "Payments are not configured."
+    });
   }
 
   const body = parseBody(req.body);
@@ -42,11 +48,22 @@ module.exports = async function verifyPayment(req, res) {
     typeof paymentId !== "string" ||
     !/^pay_[A-Za-z0-9]+$/.test(paymentId)
   ) {
-    return respond(res, 400, { error: "Payment details are invalid." });
+    return respond(res, 400, {
+      error: "Payment details are invalid."
+    });
   }
 
-  if (!verifySignature(orderId, paymentId, signature, credentials.keySecret)) {
-    return respond(res, 400, { error: "Payment signature could not be verified." });
+  if (
+    !verifySignature(
+      orderId,
+      paymentId,
+      signature,
+      credentials.keySecret
+    )
+  ) {
+    return respond(res, 400, {
+      error: "Payment signature could not be verified."
+    });
   }
 
   const authorization = razorpayAuth(
@@ -56,23 +73,19 @@ module.exports = async function verifyPayment(req, res) {
 
   try {
     const [orderResponse, paymentResponse] = await Promise.all([
-      fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
-        headers: { Authorization: authorization }
-      }),
-      fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
-        headers: { Authorization: authorization }
-      })
+      fetch(
+        `https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`,
+        { headers: { Authorization: authorization } }
+      ),
+      fetch(
+        `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`,
+        { headers: { Authorization: authorization } }
+      )
     ]);
 
     if (!orderResponse.ok || !paymentResponse.ok) {
-      console.error(
-        "Razorpay verification lookup failed:",
-        orderResponse.status,
-        paymentResponse.status
-      );
-
       return respond(res, 502, {
-        error: "Could not verify payment. Please contact support before retrying."
+        error: "Could not verify payment. Please contact support."
       });
     }
 
@@ -81,19 +94,46 @@ module.exports = async function verifyPayment(req, res) {
       paymentResponse.json()
     ]);
 
+    // Read coupon details created by our backend
+    const notes = order.notes || {};
+    const couponCode = notes.coupon_code;
+
+    if (couponCode !== "TOFU20" && couponCode !== "NONE") {
+      return respond(res, 400, {
+        error: "Invalid order coupon information."
+      });
+    }
+
+    // Recalculate everything using server-validated product prices
+    const subtotal = item.amount;
+
+    const discount = couponCode === "TOFU20"
+      ? Math.round(subtotal * DISCOUNT_PERCENT / 100)
+      : 0;
+
+    const expectedAmount =
+      subtotal - discount + DELIVERY_CHARGE;
+
+    const validNotes =
+      notes.subtotal_paise === String(subtotal) &&
+      notes.discount_paise === String(discount) &&
+      notes.delivery_paise === String(DELIVERY_CHARGE) &&
+      notes.final_amount_paise === String(expectedAmount);
+
     const paymentIsValid =
+      validNotes &&
       order.id === orderId &&
-      order.amount === item.amount &&
+      order.amount === expectedAmount &&
       order.currency === "INR" &&
       payment.id === paymentId &&
       payment.order_id === orderId &&
-      payment.amount === item.amount &&
+      payment.amount === expectedAmount &&
       payment.currency === "INR" &&
       payment.status === "captured";
 
     if (!paymentIsValid) {
       return respond(res, 400, {
-        error: "Payment is not captured for this order."
+        error: "Payment amount or order verification failed."
       });
     }
 
@@ -105,11 +145,16 @@ module.exports = async function verifyPayment(req, res) {
       orderId,
       paymentId,
       amount: payment.amount,
-      currency: payment.currency
+      currency: payment.currency,
+      couponCode: couponCode === "NONE" ? null : couponCode,
+      discount
     });
 
   } catch (error) {
-    console.error("Payment verification or order saving failed:", error);
+    console.error(
+      "Payment verification or order saving failed:",
+      error
+    );
 
     return respond(res, 500, {
       error: "Payment was captured, but order processing needs attention."
