@@ -398,6 +398,63 @@ function setupAddToCartButtons() {
   });
 }
 
+function setupAddressForm() {
+  const form = document.getElementById("address-form");
+  if (!form) return;
+
+  const fields = [
+    "fullName",
+    "phone",
+    "streetAddress",
+    "city",
+    "state",
+    "postalCode"
+  ];
+
+  // Restore previously saved address
+  const saved = localStorage.getItem("true-delight-address");
+
+  if (saved) {
+    try {
+      const address = JSON.parse(saved);
+
+      fields.forEach((field) => {
+        const input = form.elements.namedItem(field);
+        if (input) input.value = address[field] || "";
+      });
+    } catch (error) {
+      console.error("Could not restore address:", error);
+    }
+  }
+
+  // Save address and continue
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const address = {};
+
+    fields.forEach((field) => {
+      address[field] = String(
+        form.elements.namedItem(field).value
+      ).trim();
+    });
+
+    if (fields.some((field) => !address[field])) {
+      alert("Please fill in all address fields.");
+      return;
+    }
+
+    localStorage.setItem(
+      "true-delight-address",
+      JSON.stringify(address)
+    );
+
+    window.location.href = "payment.html";
+  });
+}
+
+setupAddressForm();
+
 setupAddToCartButtons();
 
 updateCartCount(readCart());
