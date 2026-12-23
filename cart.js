@@ -129,6 +129,8 @@ function renderCart() {
 
 function renderCheckoutSummary() {
   const container = document.getElementById("checkout-order");
+  const deliveryCharge = 40;
+const grandTotal = total + deliveryCharge;
   if (!container) return;
 
   const cart = readCart();
@@ -164,8 +166,19 @@ function renderCheckoutSummary() {
 
   const totalElement = document.createElement("p");
   totalElement.className = "cart-total";
-  totalElement.textContent = `Total: ₹${total}`;
-  container.append(totalElement);
+  const deliveryCharge = 40;
+const grandTotal = total + deliveryCharge;
+
+totalElement.textContent = `Subtotal: ₹${total}`;
+
+const deliveryElement = document.createElement("p");
+deliveryElement.className = "cart-total";
+deliveryElement.textContent = `Delivery Charges: ₹${deliveryCharge}`;
+
+const grandTotalElement = document.createElement("p");
+grandTotalElement.className = "cart-total";
+grandTotalElement.textContent = `Grand Total: ₹${grandTotal}`;
+  container.append(totalElement, deliveryElement, grandTotalElement);
 }
 
 document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
