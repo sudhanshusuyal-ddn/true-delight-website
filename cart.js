@@ -127,114 +127,120 @@ function renderCart() {
   updateCartCount(cart);
 }
 
+
 function renderCheckoutSummary() {
   const container = document.getElementById("checkout-order");
-  
   if (!container) return;
 
   const cart = readCart();
-  const entries = Object.entries(cart).filter(([id, quantity]) => products[id] && Number.isInteger(quantity) && quantity > 0);
+  const entries = Object.entries(cart).filter(
+    ([id, quantity]) =>
+      products[id] && Number.isInteger(quantity) && quantity > 0
+  );
+
   container.replaceChildren();
 
   if (entries.length === 0) {
-    const emptyMessage = document.createElement("p");
-    emptyMessage.className = "cart-empty";
-    emptyMessage.textContent = "Your cart is empty.";
-    const shopLink = document.createElement("a");
-    shopLink.className = "primary-button";
-    shopLink.href = "index.html#shop";
-    shopLink.textContent = "Browse products";
-    container.append(emptyMessage, shopLink);
+    const message = document.createElement("p");
+    message.textContent = "Your cart is empty.";
+    container.append(message);
     return;
   }
 
-  let total = 0;
+  let subtotal = 0;
+
   entries.forEach(([id, quantity]) => {
     const product = products[id];
     const itemTotal = product.price * quantity;
-    total += itemTotal;
+    subtotal += itemTotal;
+
     const row = document.createElement("div");
     row.className = "checkout-item";
+
     const name = document.createElement("span");
     name.textContent = `${product.name} × ${quantity}`;
+
     const price = document.createElement("strong");
     price.textContent = `₹${itemTotal}`;
+
     row.append(name, price);
     container.append(row);
   });
 
+  // Coupon input
+  const couponBox = document.createElement("div");
+  couponBox.className = "coupon-box";
 
-const totalElement = document.createElement("p");
-totalElement.className = "cart-total";
-totalElement.textContent = `Subtotal: ₹${total}`;
+  const heading = document.createElement("h3");
+  heading.textContent = "Have a coupon code?";
 
-const deliveryCharge = 40;
-const deliveryElement = document.createElement("p");
-deliveryElement.className = "cart-total";
-deliveryElement.textContent = `Delivery Charges: ₹${deliveryCharge}`;
+  const input = document.createElement("input");
+  input.id = "coupon-code";
+  input.placeholder = "Enter coupon code";
+  input.value = localStorage.getItem("true-delight-coupon") || "";
 
-const grandTotal = total + deliveryCharge;
-const grandTotalElement = document.createElement("p");
-grandTotalElement.className = "cart-total";
-grandTotalElement.textContent = `Grand Total: ₹${grandTotal}`;
+  const applyButton = document.createElement("button");
+  applyButton.type = "button";
+  applyButton.textContent = "Apply Coupon";
 
-container.append(totalElement, deliveryElement, grandTotalElement);
+  const message = document.createElement("p");
+  message.id = "coupon-message";
+  message.setAttribute("aria-live", "polite");
 
+  couponBox.append(heading, input, applyButton, message);
+  container.append(couponBox);
+
+  const deliveryCharge = 40;
+
+  function updateTotals() {
+    const coupon = localStorage.getItem("true-delight-coupon");
+    const discount = coupon === "TOFU20"
+      ? Math.round(subtotal * 0.20 * 100) / 100
+      : 0;
+
+    const grandTotal = subtotal - discount + deliveryCharge;
+
+    container.querySelectorAll(".cart-total").forEach(
+      element => element.remove()
+    );
+
+    function addLine(label, amount, isDiscount = false) {
+      const line = document.createElement("p");
+      line.className = "cart-total";
+      line.textContent = `${label}: ${isDiscount ? "-" : ""}₹${amount.toFixed(2)}`;
+      container.append(line);
+    }
+
+    addLine("Subtotal", subtotal);
+    addLine("Coupon Discount (20%)", discount, true);
+    addLine("Delivery Charges", deliveryCharge);
+    addLine("Grand Total", grandTotal);
+
+    message.textContent = coupon === "TOFU20"
+      ? "Coupon TOFU20 applied successfully!"
+      : "";
+
+    message.style.color = "green";
+  }
+
+  applyButton.addEventListener("click", () => {
+    const code = input.value.trim().toUpperCase();
+
+    if (code === "TOFU20") {
+      localStorage.setItem("true-delight-coupon", code);
+      updateTotals();
+    } else {
+      localStorage.removeItem("true-delight-coupon");
+      message.textContent = "Invalid coupon code. Please try again.";
+      message.style.color = "red";
+      updateTotals();
+      message.textContent = "Invalid coupon code. Please try again.";
+      message.style.color = "red";
+    }
+  });
+
+  updateTotals();
 }
-
-document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const id = button.dataset.addToCart;
-    if (!products[id]) throw new Error(`Unknown product: ${id}`);
-    const cart = readCart();
-    const selectedQuantity = button.dataset.quantitySource
-      ? Number(document.getElementById(button.dataset.quantitySource)?.textContent)
-      : 1;
-    if (!Number.isInteger(selectedQuantity) || selectedQuantity < 1) {
-      throw new Error("Product quantity must be a positive whole number.");
-    }
-    cart[id] = (Number.isInteger(cart[id]) && cart[id] > 0 ? cart[id] : 0) + selectedQuantity;
-    saveCart(cart);
-    updateCartCount(cart);
-    button.textContent = `Added ${selectedQuantity} to cart`;
-    button.setAttribute("aria-live", "polite");
-  });
-});
-
-document.querySelectorAll("[data-proceed-to-address]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const id = button.dataset.proceedToAddress;
-    if (!products[id]) throw new Error(`Unknown product: ${id}`);
-    const quantity = Number(document.getElementById(button.dataset.quantitySource)?.textContent);
-    if (!Number.isInteger(quantity) || quantity < 1) {
-      throw new Error("Product quantity must be a positive whole number.");
-    }
-    const cart = readCart();
-    cart[id] = quantity;
-    saveCart(cart);
-    window.location.href = "address.html";
-  });
-});
-
-document.querySelectorAll(".quantity-control [data-quantity-change]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const control = button.closest(".quantity-control");
-    const value = control?.querySelector("[data-quantity-value]");
-    if (!control || !value) throw new Error("Quantity control is missing its value.");
-    const nextQuantity = Math.max(1, Number(value.textContent) + Number(button.dataset.quantityChange));
-    value.textContent = String(nextQuantity);
-    const decreaseButton = control.querySelector('[data-quantity-change="-1"]');
-    if (decreaseButton) decreaseButton.disabled = nextQuantity === 1;
-  });
-});
-
-const addressForm = document.getElementById("address-form");
-addressForm?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const address = Object.fromEntries(new FormData(addressForm));
-  localStorage.setItem("true-delight-address", JSON.stringify(address));
-  window.location.href = "payment.html";
-});
 
 function renderPaymentDetails() {
   const addressContainer = document.getElementById("payment-address");
@@ -288,7 +294,11 @@ function renderPaymentDetails() {
       const orderResponse = await fetch(`${apiBase}/api/create-order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, address })
+        body: JSON.stringify({
+  items,
+  address,
+  couponCode: localStorage.getItem("true-delight-coupon") || ""
+})
       });
       const orderData = await orderResponse.json();
       if (!orderResponse.ok) throw new Error(orderData.error || "Could not start payment.");
