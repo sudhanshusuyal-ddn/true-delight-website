@@ -373,7 +373,37 @@ function renderPaymentDetails() {
     }
   });
 }
+function setupAddToCartButtons() {
+  document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
+    button.addEventListener("click", () => {
+      try {
+        const id = button.dataset.addToCart;
 
+        if (!products[id]) {
+          throw new Error("Product not found");
+        }
+
+        const cart = readCart();
+        cart[id] = (cart[id] || 0) + 1;
+
+        saveCart(cart);
+        updateCartCount(cart);
+
+        button.textContent = "✓ Added";
+      } catch (error) {
+        console.error(error);
+        alert("Could not add product to cart.");
+      }
+    });
+  });
+}
+
+setupAddToCartButtons();
+
+updateCartCount(readCart());
+renderCart();
+renderCheckoutSummary();
+renderPaymentDetails();
 updateCartCount(readCart());
 renderCart();
 renderCheckoutSummary();
