@@ -129,8 +129,7 @@ function renderCart() {
 
 function renderCheckoutSummary() {
   const container = document.getElementById("checkout-order");
-  const deliveryCharge = 40;
-const grandTotal = total + deliveryCharge;
+  
   if (!container) return;
 
   const cart = readCart();
