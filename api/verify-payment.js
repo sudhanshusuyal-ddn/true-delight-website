@@ -11,12 +11,13 @@ const {
   verifySignature
 } = require("../lib/razorpay");
 
-const DELIVERY_CHARGE = 4000;
 const DISCOUNT_PERCENT = 20;
 
 module.exports = async function verifyPayment(req, res) {
   if (!cors(req, res)) {
-    return respond(res, 403, { error: "Origin is not allowed." });
+    return respond(res, 403, {
+      error: "Origin is not allowed."
+    });
   }
 
   if (req.method === "OPTIONS") {
@@ -26,7 +27,9 @@ module.exports = async function verifyPayment(req, res) {
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST, OPTIONS");
-    return respond(res, 405, { error: "Method not allowed." });
+    return respond(res, 405, {
+      error: "Method not allowed."
+    });
   }
 
   const credentials = razorpayCredentials();
@@ -94,7 +97,6 @@ module.exports = async function verifyPayment(req, res) {
       paymentResponse.json()
     ]);
 
-    // Read coupon details created by our backend
     const notes = order.notes || {};
     const couponCode = notes.coupon_code;
 
@@ -104,21 +106,24 @@ module.exports = async function verifyPayment(req, res) {
       });
     }
 
-    // Recalculate everything using server-validated product prices
-    const subtotal = item.amount;
+    // Use server-calculated product subtotal and delivery.
+    const subtotal = item.subtotal;
+    const deliveryCharge = item.deliveryCharge;
 
     const discount = couponCode === "TOFU20"
       ? Math.round(subtotal * DISCOUNT_PERCENT / 100)
       : 0;
 
     const expectedAmount =
-      subtotal - discount + DELIVERY_CHARGE;
+      subtotal - discount + deliveryCharge;
 
     const validNotes =
       notes.subtotal_paise === String(subtotal) &&
       notes.discount_paise === String(discount) &&
-      notes.delivery_paise === String(DELIVERY_CHARGE) &&
-      notes.final_amount_paise === String(expectedAmount);
+      notes.delivery_paise === String(deliveryCharge) &&
+      notes.final_amount_paise === String(expectedAmount) &&
+      notes.item_summary === item.summary &&
+      notes.quantity === String(item.quantity);
 
     const paymentIsValid =
       validNotes &&
