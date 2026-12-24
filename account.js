@@ -45,8 +45,14 @@ function setMode(newMode) {
   showMessage("");
 }
 
-loginTab.addEventListener("click", () => setMode("login"));
-signupTab.addEventListener("click", () => setMode("signup"));
+loginTab.onclick = function () {
+  setMode("login");
+};
+
+signupTab.onclick = function () {
+  setMode("signup");
+  console.log("Signup button clicked");
+};
 
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
