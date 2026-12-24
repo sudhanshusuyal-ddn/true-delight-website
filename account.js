@@ -36,7 +36,8 @@ function setMode(newMode) {
   fullName.required = mode === "signup";
 
   submitBtn.textContent =
-    mode === "login" ? "Login" : "Create Account";
+    submitBtn.textContent =
+  mode === "login" ? "Login" : "Sign Up";
 
   document.getElementById("forgot-password").hidden =
     mode !== "login";
