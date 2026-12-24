@@ -2,6 +2,7 @@
 const SUPABASE_URL = "https://ffsfklbqfxzxgopwznsh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_N7SExhwa_-h5IS_NxGwmbg_qcviVFXM";
 
+
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -17,6 +18,7 @@ const message = document.getElementById("message");
 const authSection = document.getElementById("auth-section");
 const accountSection = document.getElementById("account-section");
 const welcomeMessage = document.getElementById("welcome-message");
+const forgotPassword = document.getElementById("forgot-password");
 
 let mode = "login";
 
@@ -32,27 +34,23 @@ function setMode(newMode) {
   signupTab.classList.toggle("active", mode === "signup");
 
   nameField.hidden = mode !== "signup";
-
   fullName.required = mode === "signup";
 
   submitBtn.textContent =
-    submitBtn.textContent =
-  mode === "login" ? "Login" : "Sign Up";
+    mode === "login" ? "Login" : "Sign Up";
 
-  document.getElementById("forgot-password").hidden =
-    mode !== "login";
+  forgotPassword.hidden = mode !== "login";
 
   showMessage("");
 }
 
-loginTab.onclick = function () {
+loginTab.addEventListener("click", () => {
   setMode("login");
-};
+});
 
-signupTab.onclick = function () {
+signupTab.addEventListener("click", () => {
   setMode("signup");
-  console.log("Signup button clicked");
-};
+});
 
 authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -81,14 +79,15 @@ authForm.addEventListener("submit", async (event) => {
       if (data.session) {
         showAccount(data.user);
       } else {
-        showMessage("Account created! Please check your email to verify your account.");
+        showMessage("Account created! Please verify your email.");
       }
 
     } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) throw error;
 
@@ -102,55 +101,50 @@ authForm.addEventListener("submit", async (event) => {
   }
 });
 
-document.getElementById("forgot-password")
-  .addEventListener("click", async () => {
+forgotPassword.addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
 
-    const email = document.getElementById("email").value.trim();
+  if (!email) {
+    showMessage("Enter your email first.", true);
+    return;
+  }
 
-    if (!email) {
-      showMessage("Please enter your email address first.", true);
-      return;
-    }
-
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(
-      email,
-      {
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
         redirectTo: "https://truedelight.co.in/account.html"
-      }
-    );
+      });
 
-    if (error) {
-      showMessage(error.message, true);
-    } else {
-      showMessage("Password reset link sent. Please check your email.");
-    }
-  });
+    if (error) throw error;
+
+    showMessage("Password reset email sent!");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+});
 
 function showAccount(user) {
   authSection.hidden = true;
   accountSection.hidden = false;
 
-  const name = user.user_metadata?.full_name || user.email;
-
-  welcomeMessage.textContent = `Welcome, ${name}!`;
+  welcomeMessage.textContent =
+    `Welcome, ${user.user_metadata?.full_name || user.email}!`;
 }
 
-document.getElementById("logout-btn")
-  .addEventListener("click", async () => {
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
 
-    const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
 
-    if (error) {
-      alert(error.message);
-      return;
-    }
+  accountSection.hidden = true;
+  authSection.hidden = false;
 
-    accountSection.hidden = true;
-    authSection.hidden = false;
-
-    authForm.reset();
-    setMode("login");
-  });
+  authForm.reset();
+  setMode("login");
+});
 
 async function checkSession() {
   const { data, error } = await supabaseClient.auth.getSession();
@@ -167,13 +161,3 @@ async function checkSession() {
 
 checkSession();
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    showAccount(session.user);
-  }
-});
-console.log("Account JS is working");
-
-signupTab.addEventListener("click", () => {
-  alert("Create Account button clicked!");
-});
