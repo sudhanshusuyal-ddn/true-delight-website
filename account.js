@@ -166,3 +166,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     showAccount(session.user);
   }
 });
+console.log("Account JS is working");
+
+signupTab.addEventListener("click", () => {
+  alert("Create Account button clicked!");
+});
