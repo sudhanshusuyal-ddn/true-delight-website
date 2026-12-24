@@ -58,13 +58,20 @@ module.exports = async function createOrder(req, res) {
   }
 
   // item.amount is in paise
-  const subtotal = item.amount;
+  
+const subtotal = item.subtotal;
 
-  const discount = couponCode === "TOFU20"
-    ? Math.round(subtotal * DISCOUNT_PERCENT / 100)
-    : 0;
+const discount = couponCode === "TOFU20"
+  ? Math.round(subtotal * DISCOUNT_PERCENT / 100)
+  : 0;
 
-  const finalAmount = subtotal - discount + DELIVERY_CHARGE;
+// Delivery is calculated only once
+const deliveryCharge = subtotal >= 49900
+  ? 0
+  : DELIVERY_CHARGE;
+
+const finalAmount = subtotal - discount + deliveryCharge;
+
 
   if (!Number.isSafeInteger(finalAmount) || finalAmount <= 0) {
     return respond(res, 400, {
@@ -85,7 +92,7 @@ module.exports = async function createOrder(req, res) {
     coupon_code: couponCode || "NONE",
     subtotal_paise: String(subtotal),
     discount_paise: String(discount),
-    delivery_paise: String(DELIVERY_CHARGE),
+    delivery_paise: String(deliveryCharge),
     final_amount_paise: String(finalAmount)
   };
 
